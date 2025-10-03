@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小小閱讀達人認證系統</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #fecfef 100%);
+            margin: 0;
+            padding: 10px;
+            color: #333;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        h1 {
+            margin: 0;
+            font-size: 1.5em;
+        }
+        .form-section {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+        }
+        form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+        input, textarea {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+        }
+        textarea {
+            grid-column: span 2;
+            height: 80px;
+            resize: vertical;
+        }
+        button {
+            grid-column: span 2;
+            padding: 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        button:hover {
+            transform: scale(1.05);
+        }
+        .stats {
+            padding: 20px;
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            text-align: center;
+        }
+        .stage {
+            padding: 20px;
+            text-align: center;
+        }
+        .progress-bars {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        .progress-item {
+            width: 45%;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 20px;
+            background: #eee;
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+        .current-stage .progress-fill {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+        .records {
+            padding: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .record {
+            background: #f9f9f9;
+            margin: 10px 0;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 5px solid #667eea;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+        }
+        .record-details {
+            flex: 1;
+            margin-bottom: 10px;
+        }
+        .delete-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .certificate {
+            display: none;
+            padding: 20px;
+            background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+            text-align: center;
+            border-radius: 10px;
+            margin: 20px;
+        }
+        .certificate.show {
+            display: block;
+            animation: fadeIn 1s ease-in;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .management {
+            padding: 20px;
+            background: #f0f0f0;
+            text-align: center;
+        }
+        .management button {
+            grid-column: unset;
+            width: auto;
+            margin: 0 10px;
+            padding: 10px 20px;
+        }
+        .password-input {
+            display: none;
+            margin: 10px;
+        }
+        .password-input.show {
+            display: block;
+        }
+        .admin-section {
+            display: none;
+            padding: 20px;
+            background: white;
+            margin: 20px;
+            border-radius: 10px;
+        }
+        .admin-section.show {
+            display: block;
+        }
+
+        /* 響應式設計 */
+        @media (max-width: 768px) {
+            body {
+                padding: 5px;
+            }
+            h1 {
+                font-size: 1.2em;
+            }
+            form {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+            textarea {
+                grid-column: span 1;
+            }
+            button {
+                grid-column: span 1;
+            }
+            .progress-bars {
+                flex-direction: column;
+                align-items: center;
+            }
+            .progress-item {
+                width: 100%;
+                max-width: 300px;
+            }
+            .record {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .delete-btn {
+                align-self: flex-end;
+                margin-top: 10px;
+            }
+            .management button {
+                display: block;
+                margin: 10px auto;
+                width: 80%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                border-radius: 10px;
+            }
+            .form-section, .stats, .stage, .records {
+                padding: 15px;
+            }
+            .progress-item {
+                margin-bottom: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🦋 小小閱讀達人認證系統 🦋</h1>
+            <p>像毛毛蟲蛻變一樣，一步步成為閱讀高手！</p>
+        </header>
+
+        <div class="form-section">
+            <form id="readingForm">
+                <input type="text" id="class" placeholder="班級" required>
+                <input type="text" id="name" placeholder="姓名" required>
+                <input type="text" id="book" placeholder="書名" required>
+                <textarea id="note" placeholder="簡單心得（例如：這本書讓我學到...）" required></textarea>
+                <button type="submit">📖 閱讀打卡！</button>
+            </form>
+        </div>
+
+        <div class="stats" id="stats">
+            <h2>📊 即時統計</h2>
+            <p>累計閱讀本數: <span id="totalBooks">0</span> 本</p>
+            <p>當前階段: <span id="currentStage">🥚 卵期 - 閱讀的種子正在萌芽</span></p>
+            <p>下一目標: <span id="nextGoal">閱讀 11 本書進入幼蟲期</span></p>
+        </div>
+
+        <div class="stage">
+            <h2>🎯 進度追蹤</h2>
+            <div class="progress-bars">
+                <div class="progress-item">
+                    <h3>🥚 卵期 (0-10)</h3>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress1"></div>
+                    </div>
+                </div>
+                <div class="progress-item">
+                    <h3>🐛 幼蟲期 (11-25)</h3>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress2"></div>
+                    </div>
+                </div>
+                <div class="progress-item">
+                    <h3>🥜 蛹期 (26-40)</h3>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress3"></div>
+                    </div>
+                </div>
+                <div class="progress-item">
+                    <h3>🦋 成蟲期 (41+)</h3>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progress4"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="records" id="records">
+            <h2>📚 完整記錄</h2>
+            <!-- 記錄將動態生成 -->
+        </div>
+
+        <div class="certificate" id="certificate">
+            <h2>🏆 恭喜！閱讀達人證書 🏆</h2>
+            <p id="certName"></p>
+            <p>你已閱讀超過 41 本書，展翅飛翔吧！</p>
+            <button onclick="printCertificate()">列印證書</button>
+        </div>
+
+        <div class="management">
+            <h2>管理介面</h2>
+            <button id="manageBtn" onclick="handleManage()">老師登入</button>
+            <div class="password-input" id="passwordInput">
+                <input type="password" id="adminPassword" placeholder="輸入密碼" style="padding: 10px; width: 200px; margin: 10px;">
+                <button onclick="verifyPassword()">驗證</button>
+            </div>
+            <div class="admin-section" id="adminSection">
+                <h3>管理功能</h3>
+                <button onclick="clearAllRecords()">清除所有記錄</button>
+                <button onclick="exportData()">匯出資料</button>
+                <button onclick="logout()">登出</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let records = JSON.parse(localStorage.getItem('readingRecords')) || [];
+        let isLoggedIn = localStorage.getItem('adminLoggedIn') === 'true';
+
+        const PASSWORD = 'teacher123'; // 預設密碼，可自行修改
+
+        function saveRecords() {
+            localStorage.setItem('readingRecords', JSON.stringify(records));
+            updateDisplay();
+        }
+
+        function updateDisplay() {
+            const totalBooks = records.length;
+            document.getElementById('totalBooks').textContent = totalBooks;
+
+            let stage, stageEmoji, description, nextGoal;
+            let currentStageClass = '';
+            if (totalBooks <= 10) {
+                stage = '卵期';
+                stageEmoji = '🥚';
+                description = '閱讀的種子正在萌芽';
+                nextGoal = '閱讀 11 本書進入幼蟲期';
+                currentStageClass = 'current-stage';
+            } else if (totalBooks <= 25) {
+                stage = '幼蟲期';
+                stageEmoji = '🐛';
+                description = '努力吸收知識養分';
+                nextGoal = '閱讀 26 本書進入蛹期';
+                currentStageClass = 'current-stage';
+            } else if (totalBooks <= 40) {
+                stage = '蛹期';
+                stageEmoji = '🥜';
+                description = '沉澱與蛻變中';
+                nextGoal = '閱讀 41 本書進入成蟲期';
+                currentStageClass = 'current-stage';
+            } else {
+                stage = '成蟲期';
+                stageEmoji = '🦋';
+                description = '展翅飛翔的閱讀達人！';
+                nextGoal = '繼續閱讀，成為傳奇！';
+                currentStageClass = 'current-stage';
+            }
+            document.getElementById('currentStage').innerHTML = `${stageEmoji} ${stage} - ${description}`;
+            document.getElementById('nextGoal').textContent = `下一目標: ${nextGoal}`;
+
+            // 更新進度條
+            const progress1 = Math.min(totalBooks / 10 * 100, 100);
+            const progress2 = Math.min((Math.max(totalBooks - 10, 0) / 15) * 100, 100);
+            const progress3 = Math.min((Math.max(totalBooks - 25, 0) / 15) * 100, 100);
+            const progress4 = Math.min((Math.max(totalBooks - 40, 0) / 1) * 100, 100); // 41+ 無上限，但顯示滿
+
+            document.getElementById('progress1').style.width = progress1 + '%';
+            document.getElementById('progress2').style.width = progress2 + '%';
+            document.getElementById('progress3').style.width = progress3 + '%';
+            document.getElementById('progress4').style.width = progress4 + '%';
+
+            // 顯示記錄
+            const recordsDiv = document.getElementById('records');
+            recordsDiv.innerHTML = '<h2>📚 完整記錄</h2>';
+            records.slice().reverse().forEach((record, index) => { // 倒序
+                const recordDiv = document.createElement('div');
+                recordDiv.className = 'record';
+                let deleteButton = '';
+                if (isLoggedIn) {
+                    deleteButton = `<button class="delete-btn" onclick="deleteRecord(${records.length - 1 - index})">🗑️ 刪除</button>`;
+                }
+                recordDiv.innerHTML = `
+                    <div class="record-details">
+                        <p><strong>班級:</strong> ${record.class}</p>
+                        <p><strong>姓名:</strong> ${record.name}</p>
+                        <p><strong>書名:</strong> ${record.book}</p>
+                        <p><strong>心得:</strong> ${record.note}</p>
+                        <p><strong>時間:</strong> ${new Date(record.time).toLocaleString('zh-TW')}</p>
+                    </div>
+                    ${deleteButton}
+                `;
+                recordsDiv.appendChild(recordDiv);
+            });
+
+            // 證書
+            const certificate = document.getElementById('certificate');
+            if (totalBooks >= 41) {
+                const firstRecord = records[0] || { name: '閱讀達人' };
+                document.getElementById('certName').textContent = `恭喜 ${firstRecord.name}！`;
+                certificate.classList.add('show');
+            } else {
+                certificate.classList.remove('show');
+            }
+        }
+
+        function addRecord(className, name, book, note) {
+            const record = {
+                class: className,
+                name: name,
+                book: book,
+                note: note,
+                time: Date.now()
+            };
+            records.push(record);
+            saveRecords();
+        }
+
+        function deleteRecord(index) {
+            if (!isLoggedIn) {
+                alert('您無權限刪除記錄！');
+                return;
+            }
+            if (confirm('確定刪除此記錄？')) {
+                records.splice(index, 1);
+                saveRecords();
+            }
+        }
+
+        function printCertificate() {
+            window.print();
+        }
+
+        function clearAllRecords() {
+            if (confirm('確定清除所有記錄？')) {
+                records = [];
+                saveRecords();
+            }
+        }
+
+        function exportData() {
+            const dataStr = JSON.stringify(records, null, 2);
+            const dataBlob = new Blob([dataStr], {type: 'application/json'});
+            const url = URL.createObjectURL(dataBlob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'reading_records.json';
+            link.click();
+        }
+
+        function handleManage() {
+            if (isLoggedIn) {
+                logout();
+            } else {
+                document.getElementById('passwordInput').classList.add('show');
+            }
+        }
+
+        function verifyPassword() {
+            const input = document.getElementById('adminPassword').value;
+            if (input === PASSWORD) {
+                isLoggedIn = true;
+                localStorage.setItem('adminLoggedIn', 'true');
+                document.getElementById('passwordInput').classList.remove('show');
+                document.getElementById('adminSection').classList.add('show');
+                document.getElementById('manageBtn').textContent = '登出';
+                updateDisplay(); // 重新渲染記錄以顯示刪除按鈕
+            } else {
+                alert('密碼錯誤！預設密碼為：teacher123');
+                document.getElementById('adminPassword').value = '';
+            }
+        }
+
+        function logout() {
+            isLoggedIn = false;
+            localStorage.setItem('adminLoggedIn', 'false');
+            document.getElementById('passwordInput').classList.remove('show');
+            document.getElementById('adminSection').classList.remove('show');
+            document.getElementById('manageBtn').textContent = '老師登入';
+            updateDisplay(); // 重新渲染記錄以隱藏刪除按鈕
+        }
+
+        // 初始化登入狀態
+        if (isLoggedIn) {
+            document.getElementById('adminSection').classList.add('show');
+            document.getElementById('manageBtn').textContent = '登出';
+        }
+
+        document.getElementById('readingForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const className = document.getElementById('class').value;
+            const name = document.getElementById('name').value;
+            const book = document.getElementById('book').value;
+            const note = document.getElementById('note').value;
+            if (className && name && book && note) {
+                addRecord(className, name, book, note);
+                document.getElementById('readingForm').reset();
+            }
+        });
+
+        updateDisplay();
+    </script>
+</body>
+</html>
